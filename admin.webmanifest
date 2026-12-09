@@ -1,0 +1,30 @@
+{
+  "name": "EMnails — Admin",
+  "short_name": "EMnails",
+  "description": "Rendez-vous et réglages du salon EMnails",
+  "lang": "fr",
+  "start_url": "admin/",
+  "scope": "admin/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f2419",
+  "theme_color": "#0f2419",
+  "icons": [
+    {
+      "src": "admin-icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "admin-icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "admin-icone-512-masque.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
