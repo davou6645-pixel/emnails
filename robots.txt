@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://davlev16-cyber.github.io/emnails/sitemap.xml
