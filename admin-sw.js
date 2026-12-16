@@ -10,6 +10,34 @@ const HORS_LIGNE = `<!doctype html><html lang="fr"><meta charset="utf-8"><meta n
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
+
+/* Notification envoyée par la base : nouveau rendez-vous, annulation */
+self.addEventListener("push", (e) => {
+  let n = {};
+  try {
+    n = e.data ? e.data.json() : {};
+  } catch {}
+  e.waitUntil(
+    self.registration.showNotification(n.titre || "EMnails", {
+      body: n.texte || "Il y a du nouveau dans vos rendez-vous.",
+      tag: n.repere,
+      icon: "admin-icone-192.png",
+      badge: "admin-icone-192.png",
+      lang: "fr",
+    }),
+  );
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const admin = self.registration.scope;
+  e.waitUntil(
+    self.clients.matchAll({ type: "window" }).then((fenetres) => {
+      const f = fenetres.find((x) => x.url.startsWith(admin));
+      return f ? f.focus().then((c) => c.navigate(`${admin}liste/`)) : self.clients.openWindow(`${admin}liste/`);
+    }),
+  );
+});
+
 self.addEventListener("fetch", (e) => {
   if (e.request.mode !== "navigate") return;
   e.respondWith(
