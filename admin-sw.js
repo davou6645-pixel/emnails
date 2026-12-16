@@ -52,7 +52,7 @@ self.addEventListener("notificationclick", (e) => {
   e.waitUntil(
     self.clients.matchAll({ type: "window" }).then((fenetres) => {
       const f = fenetres.find((x) => x.url.startsWith(admin));
-      return f ? f.focus().then((c) => c.navigate(`${admin}liste/`)) : self.clients.openWindow(`${admin}liste/`);
+      return f ? f.focus().then((c) => c.navigate(admin)) : self.clients.openWindow(admin);
     }),
   );
 });
