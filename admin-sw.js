@@ -11,13 +11,28 @@ const HORS_LIGNE = `<!doctype html><html lang="fr"><meta charset="utf-8"><meta n
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 
+/* Pastille rouge sur l'icône : nombre de nouveautés depuis la dernière ouverture.
+   Le compteur est remis à zéro par la page (EnregistrementApplication.tsx). */
+async function ajouterPastille() {
+  if (!self.navigator.setAppBadge) return;
+  // admin déjà sous les yeux : la notification suffit
+  const fenetres = await self.clients.matchAll({ type: "window" });
+  if (fenetres.some((f) => f.visibilityState === "visible")) return;
+  const memoire = await caches.open("emnails-pastille");
+  const avant = await memoire.match("/pastille");
+  const n = (avant ? Number(await avant.text()) || 0 : 0) + 1;
+  await memoire.put("/pastille", new Response(String(n)));
+  await self.navigator.setAppBadge(n);
+}
+
 /* Notification envoyée par la base : nouveau rendez-vous, annulation */
 self.addEventListener("push", (e) => {
   let n = {};
   try {
     n = e.data ? e.data.json() : {};
   } catch {}
-  e.waitUntil(
+  e.waitUntil(Promise.all([
+    ajouterPastille().catch(() => {}),
     self.registration.showNotification(n.titre || "EMnails", {
       body: n.texte || "Il y a du nouveau dans vos rendez-vous.",
       tag: n.repere,
@@ -25,7 +40,7 @@ self.addEventListener("push", (e) => {
       badge: "admin-icone-192.png",
       lang: "fr",
     }),
-  );
+  ]));
 });
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
